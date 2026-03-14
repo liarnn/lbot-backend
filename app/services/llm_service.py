@@ -13,6 +13,7 @@ def call_llm(messages):
         messages = messages,
         stream =False,
     )
+
     return completion.choices[0].message.content
     """异步流式调用通义千问"""
     # 通义千问流式调用
