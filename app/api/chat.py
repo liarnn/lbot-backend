@@ -1,30 +1,15 @@
+# app/chat.py 千问大模型版（嵌入+对话全用千问）
+import chromadb
 import os
-from openai import OpenAI
 from fastapi import APIRouter
 
-from app.agent.agent import run_agent
-from app.schemas.chat_schema import ChatRequest
+from app.pydantic.ChatRequest import ChatRequest
+from app.pydantic.Model import Model, ModelDTO
+from app.services.ragchat_service import call_ragllm
 
-router = APIRouter()
-
-@router.post("/chat")
-async def chat(req : ChatRequest):
-    result = run_agent(req.content)
-    return {"data": result}
+ragchat_router = APIRouter()
 
 
-# client = OpenAI(
-#     # 若没有配置环境变量，请用百炼API Key将下行替换为：api_key="sk-xxx",
-#     api_key=os.getenv("DASHSCOPE_API_KEY"),
-#     base_url="https://dashscope.aliyuncs.com/compatible-mode/v1",
-# )
-# completion = client.chat.completions.create(
-#     model="qwen3-coder-480b-a35b-instruct",
-#     messages=[
-#         {"role": "system", "content": "You are a helpful assistant."},
-#         {"role": "user", "content": "你是谁？"},
-#     ],
-#     stream=True
-# )
-# for chunk in completion:
-#     print(chunk.choices[0].delta.content, end="", flush=True)
+@ragchat_router.post("")
+async def chat(messages :ChatRequest,model:ModelDTO):
+    return call_ragllm( model,messages)
